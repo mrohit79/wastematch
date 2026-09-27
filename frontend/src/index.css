@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-offwhite text-charcoal font-sans antialiased;
+}
+
+::selection {
+  @apply bg-forest-300/40;
+}
