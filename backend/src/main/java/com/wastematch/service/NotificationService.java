@@ -4,6 +4,7 @@ import com.wastematch.dto.NotificationResponse;
 import com.wastematch.entity.Material;
 import com.wastematch.entity.Notification;
 import com.wastematch.entity.NotificationType;
+import com.wastematch.entity.OfferType;
 import com.wastematch.entity.User;
 import com.wastematch.exception.ResourceNotFoundException;
 import com.wastematch.exception.UnauthorizedActionException;
@@ -49,8 +50,8 @@ public class NotificationService {
 
     @Transactional
     public void notifyNewRequest(User owner, Material material, User requester) {
-        create(owner, NotificationType.NEW_REQUEST,
-                requester.getName() + " requested your " + material.getName() + ".");
+        String action = material.getOfferType() == OfferType.FREE ? "requested your donation of " : "requested to borrow ";
+        create(owner, NotificationType.NEW_REQUEST, requester.getName() + " " + action + material.getName() + ".");
     }
 
     @Transactional
@@ -69,6 +70,24 @@ public class NotificationService {
     public void notifyRequestCompleted(User user, Material material) {
         create(user, NotificationType.REQUEST_COMPLETED,
                 "The exchange for " + material.getName() + " is complete.");
+    }
+
+    @Transactional
+    public void notifyBorrowStarted(User requester, Material material, java.time.Instant dueAt) {
+        create(requester, NotificationType.REQUEST_ACCEPTED,
+                "Your borrow of " + material.getName() + " is approved. Return it by " + dueAt + ".");
+    }
+
+    @Transactional
+    public void notifyReturnRequested(User owner, Material material, User requester) {
+        create(owner, NotificationType.BORROW_RETURN_REQUESTED,
+                requester.getName() + " marked " + material.getName() + " as returned. Please confirm it.");
+    }
+
+    @Transactional
+    public void notifyBorrowReturned(User requester, Material material) {
+        create(requester, NotificationType.BORROW_RETURNED,
+                "The lender confirmed the return of " + material.getName() + ".");
     }
 
     @Transactional

@@ -7,11 +7,15 @@ export type Category =
 
 export type Condition = 'NEW' | 'LIKE_NEW' | 'GOOD' | 'USED'
 
-export type OfferType = 'FREE' | 'SET_AMOUNT'
+export type OfferType = 'FREE' | 'BORROW'
+
+export type RentalPeriod = 'HOUR' | 'DAY' | 'WEEK'
 
 export type MaterialStatus = 'AVAILABLE' | 'UNAVAILABLE'
 
-export type RequestStatus = 'REQUESTED' | 'ACCEPTED' | 'DECLINED' | 'COMPLETED'
+export type RequestStatus = 'REQUESTED' | 'ACCEPTED' | 'DECLINED' | 'COMPLETED' | 'BORROWED' | 'RETURN_REQUESTED' | 'RETURNED'
+
+export type FulfillmentType = 'MEETUP' | 'DELIVERY'
 
 export interface AuthUser {
   token: string
@@ -35,6 +39,7 @@ export interface Material {
   location: string
   pickupPreference: string
   offerType: OfferType
+  rentalPeriod: RentalPeriod | null
   amount: number | null
   imageUrl: string | null
   status: MaterialStatus
@@ -75,6 +80,13 @@ export interface RequestItem {
   requesterId: number
   requesterName: string
   quantity: number
+  offerType: OfferType
+  rentalDuration: number | null
+  rentalPeriod: RentalPeriod | null
+  totalAmount: number | null
+  dueAt: string | null
+  fulfillmentType: FulfillmentType
+  fulfillmentDetails: string
   status: RequestStatus
   createdAt: string
   updatedAt: string

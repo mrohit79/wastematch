@@ -30,12 +30,22 @@ public class UploadController {
 
     @PostMapping("/image")
     public ResponseEntity<Map<String, String>> uploadImage(@RequestParam("file") MultipartFile file) throws IOException {
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("Choose an image to upload.");
+        }
+        if (file.getSize() > 10 * 1024 * 1024) {
+            throw new IllegalArgumentException("Images must be 10 MB or smaller.");
+        }
+        if (file.getContentType() == null || !file.getContentType().startsWith("image/")) {
+            throw new IllegalArgumentException("Only image files can be uploaded.");
+        }
+
         Files.createDirectories(Path.of(uploadDir));
 
         String extension = "";
         String original = file.getOriginalFilename();
         if (original != null && original.contains(".")) {
-            extension = original.substring(original.lastIndexOf('.'));
+            extension = original.substring(original.lastIndexOf('.')).toLowerCase();
         }
         String filename = UUID.randomUUID() + extension;
         Path target = Path.of(uploadDir, filename);

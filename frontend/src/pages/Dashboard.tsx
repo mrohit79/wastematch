@@ -18,9 +18,11 @@ export default function Dashboard() {
   const [myRequests, setMyRequests] = useState<RequestItem[]>([])
   const [saved, setSaved] = useState<Material[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   async function loadAll() {
     setLoading(true)
+    setError('')
     try {
       const [s, listings, inc, mine, savedItems] = await Promise.all([
         profileService.dashboardStats(),
@@ -34,6 +36,8 @@ export default function Dashboard() {
       setIncoming(inc)
       setMyRequests(mine)
       setSaved(savedItems)
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Could not load your dashboard.')
     } finally {
       setLoading(false)
     }
@@ -41,18 +45,42 @@ export default function Dashboard() {
 
   useEffect(() => { loadAll() }, [])
 
-  async function handleAccept(id: number) { await requestService.accept(id); loadAll() }
-  async function handleDecline(id: number) { await requestService.decline(id); loadAll() }
-  async function handleComplete(id: number) { await requestService.complete(id); loadAll() }
+  async function runRequestAction(action: (id: number) => Promise<unknown>, id: number) {
+    try {
+      await action(id)
+      await loadAll()
+    } catch (actionError) {
+      setError(actionError instanceof Error ? actionError.message : 'The request could not be updated.')
+    }
+  }
 
-  if (loading || !stats) return <LoadingState />
+  function handleAccept(id: number) { return runRequestAction(requestService.accept, id) }
+  function handleDecline(id: number) { return runRequestAction(requestService.decline, id) }
+  function handleComplete(id: number) { return runRequestAction(requestService.complete, id) }
+  function handleReturn(id: number) { return runRequestAction(requestService.requestReturn, id) }
+  function handleConfirmReturn(id: number) { return runRequestAction(requestService.confirmReturn, id) }
+
+  if (loading && !stats) return <LoadingState />
+  if (!stats) {
+    return (
+      <div className="max-w-3xl mx-auto px-5 py-16">
+        <h1 className="display-font text-3xl">Your dashboard</h1>
+        <p role="alert" className="mt-4 border-l-2 border-[#c65b3c] bg-white px-4 py-3 text-sm text-charcoal/70">
+          {error || 'Your dashboard could not be loaded.'}
+        </p>
+        <Button className="mt-4" onClick={loadAll}>Try again</Button>
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-5 py-12">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="display-font text-3xl sm:text-4xl">Your dashboard</h1>
         <Link to="/post"><Button size="sm">Post Surplus</Button></Link>
       </div>
+
+      {error && <p role="alert" className="mb-6 border-l-2 border-[#c65b3c] bg-white px-4 py-3 text-sm text-charcoal/70">{error}</p>}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12">
         <StatCard label="Active Listings" value={stats.activeListings} />
@@ -74,7 +102,8 @@ export default function Dashboard() {
           <div className="flex flex-col gap-3">
             {incoming.map((r) => (
               <RequestCard key={r.id} request={r} mode="incoming"
-                onAccept={handleAccept} onDecline={handleDecline} onComplete={handleComplete} />
+                onAccept={handleAccept} onDecline={handleDecline} onComplete={handleComplete}
+                onConfirmReturn={handleConfirmReturn} />
             ))}
           </div>
         )}
@@ -86,7 +115,7 @@ export default function Dashboard() {
           <EmptyState message="Your requests will appear here." />
         ) : (
           <div className="flex flex-col gap-3">
-            {myRequests.map((r) => <RequestCard key={r.id} request={r} mode="mine" />)}
+            {myRequests.map((r) => <RequestCard key={r.id} request={r} mode="mine" onReturn={handleReturn} />)}
           </div>
         )}
       </section>

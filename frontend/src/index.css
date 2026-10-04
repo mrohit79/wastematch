@@ -2,12 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --market-ink: #22261f;
+  --market-paper: #faf8f3;
+  --market-leaf: #324e2c;
+  --market-citrus: #e2a446;
+  --market-coral: #c65b3c;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
   @apply bg-offwhite text-charcoal font-sans antialiased;
+  letter-spacing: 0;
+}
+
+.display-font {
+  font-family: "DM Serif Display", Georgia, serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  letter-spacing: 0;
 }
 
 ::selection {

@@ -1,6 +1,8 @@
 package com.wastematch.dto;
 
 import com.wastematch.entity.Material;
+import com.wastematch.entity.OfferType;
+import com.wastematch.entity.RentalPeriod;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -20,6 +22,7 @@ public record MaterialResponse(
         String pickupPreference,
         String offerType,
         BigDecimal amount,
+        String rentalPeriod,
         String imageUrl,
         String status,
         Instant createdAt,
@@ -39,13 +42,20 @@ public record MaterialResponse(
                 m.getCondition().name(),
                 m.getLocation(),
                 m.getPickupPreference(),
-                m.getOfferType().name(),
+                m.getOfferType() == OfferType.FREE ? "FREE" : "BORROW",
                 m.getAmount(),
+                rentalPeriodName(m),
                 m.getImageUrl(),
                 m.getStatus().name(),
                 m.getCreatedAt(),
                 m.getUpdatedAt(),
                 possibleUses
         );
+    }
+
+    private static String rentalPeriodName(Material material) {
+        if (material.getOfferType() == OfferType.FREE) return null;
+        RentalPeriod period = material.getRentalPeriod() == null ? RentalPeriod.DAY : material.getRentalPeriod();
+        return period.name();
     }
 }

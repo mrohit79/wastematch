@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import NotificationMenu from './NotificationMenu'
 
@@ -21,24 +21,31 @@ export default function Navbar() {
   }, [])
 
   const links = [
-    { to: '/', label: 'Home' },
-    { to: '/explore', label: 'Explore' },
-    { to: '/post', label: 'Post Surplus' },
-    { to: '/requirements', label: 'Find What I Need' },
+    { to: '/explore', label: 'Browse items' },
+    { to: '/post', label: 'List an item' },
+    { to: '/requirements', label: 'Post a need' },
   ]
 
   return (
-    <header className="sticky top-0 z-40 bg-offwhite/90 backdrop-blur border-b border-charcoal/10">
-      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-        <Link to="/" className="text-lg font-bold tracking-tight text-forest-700">
-          WasteMatch
+    <header className="sticky top-0 z-40 bg-offwhite/95 backdrop-blur border-b border-charcoal/10">
+      <div className="max-w-7xl mx-auto px-5 h-[68px] flex items-center justify-between gap-5">
+        <Link to="/" className="flex items-center gap-2.5 text-forest-900" aria-label="WasteMatch home">
+          <span className="w-9 h-9 bg-forest-800 text-white flex items-center justify-center text-xs font-bold">WM</span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-bold">WasteMatch</span>
+            <span className="hidden sm:block text-[10px] text-charcoal/50">THE REUSE MARKET</span>
+          </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7">
-          {links.map((l) => (
-            <Link key={l.to} to={l.to} className="text-sm text-charcoal/75 hover:text-charcoal font-medium">
-              {l.label}
-            </Link>
+        <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) => `text-sm font-medium transition-colors ${isActive ? 'text-forest-800' : 'text-charcoal/65 hover:text-charcoal'}`}
+            >
+              {link.label}
+            </NavLink>
           ))}
         </nav>
 
@@ -49,6 +56,8 @@ export default function Navbar() {
               <div className="relative" ref={profileRef}>
                 <button
                   onClick={() => setProfileOpen((o) => !o)}
+                  aria-label="Open account menu"
+                  aria-expanded={profileOpen}
                   className="w-9 h-9 rounded-full bg-forest-600 text-offwhite text-sm font-semibold flex items-center justify-center"
                 >
                   {user.name.charAt(0).toUpperCase()}
@@ -77,30 +86,43 @@ export default function Navbar() {
           )}
         </div>
 
-        <button className="md:hidden text-2xl" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
-          ☰
-        </button>
+        <div className="md:hidden flex items-center gap-4">
+          {user && <NotificationMenu />}
+          <button
+            className="text-sm font-semibold text-forest-800"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-charcoal/10 px-5 py-4 flex flex-col gap-3 bg-offwhite">
-          {links.map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setMobileOpen(false)} className="text-sm font-medium">
-              {l.label}
-            </Link>
+        <div className="md:hidden border-t border-charcoal/10 px-5 py-4 flex flex-col gap-1 bg-offwhite">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) => `py-2.5 text-sm font-medium ${isActive ? 'text-forest-800' : 'text-charcoal/75'}`}
+            >
+              {link.label}
+            </NavLink>
           ))}
           {user ? (
             <>
-              <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Dashboard</Link>
-              <Link to="/profile" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Profile</Link>
-              <button onClick={() => { logout(); setMobileOpen(false); navigate('/') }} className="text-sm font-medium text-red-600 text-left">
+              <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="py-2.5 text-sm font-medium">Dashboard</Link>
+              <Link to="/profile" onClick={() => setMobileOpen(false)} className="py-2.5 text-sm font-medium">Profile</Link>
+              <button onClick={() => { logout(); setMobileOpen(false); navigate('/') }} className="py-2.5 text-sm font-medium text-red-700 text-left">
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Login</Link>
-              <Link to="/register" onClick={() => setMobileOpen(false)} className="text-sm font-medium">Register</Link>
+              <Link to="/login" onClick={() => setMobileOpen(false)} className="py-2.5 text-sm font-medium">Login</Link>
+              <Link to="/register" onClick={() => setMobileOpen(false)} className="py-2.5 text-sm font-medium">Create account</Link>
             </>
           )}
         </div>

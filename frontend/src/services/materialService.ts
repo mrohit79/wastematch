@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { Category, Condition, Material } from '../types'
+import type { Category, Condition, Material, RentalPeriod } from '../types'
 
 export interface MaterialInput {
   name: string
@@ -10,7 +10,8 @@ export interface MaterialInput {
   condition: Condition
   location: string
   pickupPreference: string
-  offerType: 'FREE' | 'SET_AMOUNT'
+  offerType: 'FREE' | 'BORROW'
+  rentalPeriod?: RentalPeriod | null
   amount?: number | null
   imageUrl?: string | null
 }

@@ -14,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -48,10 +51,36 @@ public class RequestWorkflowService {
             throw new ConflictException("Requested quantity exceeds what is available.");
         }
 
+        boolean borrowing = material.getOfferType() != OfferType.FREE;
+        Integer rentalDuration = body.rentalDuration();
+        RentalPeriod rentalPeriod = borrowing
+                ? material.getRentalPeriod() == null ? RentalPeriod.DAY : material.getRentalPeriod()
+                : null;
+        BigDecimal totalAmount = null;
+        if (borrowing) {
+            if (rentalDuration == null || rentalDuration < 1) {
+                throw new IllegalArgumentException("Choose how long you need to borrow this item.");
+            }
+            if (material.getAmount() == null || material.getAmount().signum() <= 0) {
+                throw new ConflictException("This borrow listing has no valid rate yet.");
+            }
+            totalAmount = material.getAmount()
+                    .multiply(BigDecimal.valueOf(rentalDuration))
+                    .multiply(BigDecimal.valueOf(quantity))
+                    .setScale(2, RoundingMode.HALF_UP);
+        } else if (rentalDuration != null) {
+            throw new IllegalArgumentException("Donation requests do not have a rental duration.");
+        }
+
         Request request = Request.builder()
                 .material(material)
                 .requester(requester)
                 .quantity(quantity)
+                .rentalDuration(rentalDuration)
+                .rentalPeriod(rentalPeriod)
+                .totalAmount(totalAmount)
+                .fulfillmentType(body.fulfillmentType())
+                .fulfillmentDetails(body.fulfillmentDetails().trim())
                 .status(RequestStatus.REQUESTED)
                 .build();
 
@@ -70,10 +99,23 @@ public class RequestWorkflowService {
             throw new ConflictException("Only pending requests can be accepted.");
         }
 
-        request.setStatus(RequestStatus.ACCEPTED);
+        Material material = request.getMaterial();
+        if (material.getOfferType() != OfferType.FREE) {
+            if (request.getQuantity() > material.getQuantity()) {
+                throw new ConflictException("There is no longer enough stock for this borrow request.");
+            }
+            materialService.reduceQuantity(material, request.getQuantity());
+            request.setStatus(RequestStatus.ACCEPTED);
+            RentalPeriod period = request.getRentalPeriod() == null ? RentalPeriod.DAY : request.getRentalPeriod();
+            Instant dueAt = period.dueAt(Instant.now(), request.getRentalDuration());
+            request.setRentalPeriod(period);
+            request.setDueAt(dueAt);
+            notificationService.notifyBorrowStarted(request.getRequester(), material, dueAt);
+        } else {
+            request.setStatus(RequestStatus.ACCEPTED);
+            notificationService.notifyRequestAccepted(request.getRequester(), material);
+        }
         requestRepository.save(request);
-
-        notificationService.notifyRequestAccepted(request.getRequester(), request.getMaterial());
 
         return RequestResponse.from(request);
     }
@@ -101,6 +143,9 @@ public class RequestWorkflowService {
         if (request.getStatus() != RequestStatus.ACCEPTED) {
             throw new ConflictException("Only accepted requests can be marked completed.");
         }
+        if (request.getMaterial().getOfferType() != OfferType.FREE) {
+            throw new ConflictException("Borrowed items must be returned and confirmed by the lender.");
+        }
 
         Material material = request.getMaterial();
 
@@ -120,6 +165,40 @@ public class RequestWorkflowService {
 
         notificationService.notifyRequestCompleted(request.getRequester(), material);
 
+        return RequestResponse.from(request);
+    }
+
+    @Transactional
+    public RequestResponse requestReturn(Long requestId, Long requesterId) {
+        Request request = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+        if (!request.getRequester().getId().equals(requesterId)) {
+            throw new UnauthorizedActionException("Only the borrower can request a return.");
+        }
+        if (request.getMaterial().getOfferType() == OfferType.FREE || request.getStatus() != RequestStatus.ACCEPTED
+            || request.getReturnRequestedAt() != null) {
+            throw new ConflictException("Only active borrows can be returned.");
+        }
+
+        request.setReturnRequestedAt(Instant.now());
+        requestRepository.save(request);
+        notificationService.notifyReturnRequested(
+                request.getMaterial().getOwner(), request.getMaterial(), request.getRequester());
+        return RequestResponse.from(request);
+    }
+
+    @Transactional
+    public RequestResponse confirmReturn(Long requestId, Long ownerId) {
+        Request request = getOwnedRequest(requestId, ownerId);
+        if (request.getMaterial().getOfferType() == OfferType.FREE || request.getStatus() != RequestStatus.ACCEPTED
+            || request.getReturnRequestedAt() == null) {
+            throw new ConflictException("The borrower has not requested a return confirmation.");
+        }
+
+        materialService.restoreQuantity(request.getMaterial(), request.getQuantity());
+        request.setStatus(RequestStatus.COMPLETED);
+        requestRepository.save(request);
+        notificationService.notifyBorrowReturned(request.getRequester(), request.getMaterial());
         return RequestResponse.from(request);
     }
 

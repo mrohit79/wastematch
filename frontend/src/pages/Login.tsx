@@ -19,8 +19,8 @@ export default function Login() {
     try {
       await login({ email, password })
       navigate('/dashboard')
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not log in. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -34,7 +34,7 @@ export default function Login() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <Button type="submit" disabled={loading}>{loading ? 'Logging in…' : 'Login'}</Button>
       </form>
 

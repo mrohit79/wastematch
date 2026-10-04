@@ -11,11 +11,13 @@ often needs exactly that material for a small project.
 
 ## 2. Solution
 
-WasteMatch is a focused surplus-material marketplace. Anyone can post
-something they no longer need (free or for a set amount), and anyone can post
-what they're looking for. A backend **Smart Match** algorithm scores available
-listings against posted requirements — by material type, quantity, condition,
-and location — so the most relevant matches surface automatically.
+WasteMatch is a focused surplus-material marketplace. Anyone can donate an
+item or lend it for an hourly, daily, or weekly rate, and anyone can post what
+they are looking for. Borrow requests include a duration, an estimated total,
+and a return-by time; the lender confirms the item is back before it becomes
+available again. A backend **Smart Match** algorithm scores available listings
+against posted requirements — by material type, quantity, condition, and
+location — so the most relevant matches surface automatically.
 
 WasteMatch is not a general classifieds clone: everything is built around
 **surplus reuse, requirements, and matching**.
@@ -26,7 +28,7 @@ WasteMatch is not a general classifieds clone: everything is built around
 - Post, edit, delete surplus material listings with photos
 - Explore page with search + category/location/condition/offer filters
 - Post a requirement ("Find What I Need") and get scored Smart Match results
-- Request → Accept/Decline → Complete workflow, with partial-quantity support
+- Donate or borrow workflows with quantity, duration, due dates, and return confirmation
 - Notifications for new requests, acceptances, declines, completions, matches
 - Save items for later
 - Dashboard with stats, listings, incoming/outgoing requests, saved items
@@ -164,9 +166,20 @@ and adjust as needed. Never commit real secrets.
 
 ### 13. Running the Backend
 
+For a quick local run without installing PostgreSQL, use the persistent H2
+development profile. It stores data in `backend/wastematch-local.mv.db` and is
+not intended for production:
+
 ```bash
 cd backend
-# regular run
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+To use PostgreSQL, configure the database variables above and run the default
+profile:
+
+```bash
+cd backend
 mvn spring-boot:run
 
 # run with fictional demo data seeded (recommended for first run)
@@ -174,6 +187,10 @@ mvn spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
 The API starts on `http://localhost:8080`.
+
+The local profile supports registration, listing creation, image uploads, and
+request workflows without a separate database service. Its user data persists
+between restarts; uploaded images remain in `backend/uploads/`.
 
 ### 14. Running the Frontend
 

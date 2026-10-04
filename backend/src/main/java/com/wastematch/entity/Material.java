@@ -63,6 +63,10 @@ public class Material {
     @Column(nullable = false)
     private OfferType offerType;
 
+    @Enumerated(EnumType.STRING)
+    private RentalPeriod rentalPeriod;
+
+    @Column(precision = 12, scale = 2)
     private BigDecimal amount;
 
     private String imageUrl;

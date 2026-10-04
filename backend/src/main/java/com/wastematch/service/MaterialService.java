@@ -28,6 +28,9 @@ public class MaterialService {
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        OfferType offerType = request.offerType();
+        RentalPeriod rentalPeriod = rentalPeriodFor(request, offerType);
+
         Material material = Material.builder()
                 .owner(owner)
                 .name(request.name())
@@ -38,8 +41,9 @@ public class MaterialService {
                 .condition(request.condition())
                 .location(request.location())
                 .pickupPreference(request.pickupPreference())
-                .offerType(request.offerType())
-                .amount(request.offerType() == OfferType.SET_AMOUNT ? request.amount() : null)
+                .offerType(offerType)
+                .amount(offerType != OfferType.FREE ? request.amount() : null)
+                .rentalPeriod(rentalPeriod)
                 .imageUrl(request.imageUrl())
                 .status(MaterialStatus.AVAILABLE)
                 .build();
@@ -51,6 +55,8 @@ public class MaterialService {
     @Transactional
     public MaterialResponse update(Long materialId, Long userId, MaterialRequest request) {
         Material material = getOwnedMaterial(materialId, userId);
+        OfferType offerType = request.offerType();
+        RentalPeriod rentalPeriod = rentalPeriodFor(request, offerType);
 
         material.setName(request.name());
         material.setCategory(request.category());
@@ -60,8 +66,9 @@ public class MaterialService {
         material.setCondition(request.condition());
         material.setLocation(request.location());
         material.setPickupPreference(request.pickupPreference());
-        material.setOfferType(request.offerType());
-        material.setAmount(request.offerType() == OfferType.SET_AMOUNT ? request.amount() : null);
+        material.setOfferType(offerType);
+        material.setAmount(offerType != OfferType.FREE ? request.amount() : null);
+        material.setRentalPeriod(rentalPeriod);
         if (request.imageUrl() != null) {
             material.setImageUrl(request.imageUrl());
         }
@@ -151,6 +158,13 @@ public class MaterialService {
         materialRepository.save(material);
     }
 
+    @Transactional
+    public void restoreQuantity(Material material, int quantity) {
+        material.setQuantity(material.getQuantity() + quantity);
+        material.setStatus(MaterialStatus.AVAILABLE);
+        materialRepository.save(material);
+    }
+
     private Material getOwnedMaterial(Long materialId, Long userId) {
         Material material = materialRepository.findById(materialId)
                 .orElseThrow(() -> new ResourceNotFoundException("Material not found"));
@@ -163,5 +177,13 @@ public class MaterialService {
 
     private MaterialResponse toResponse(Material material) {
         return MaterialResponse.from(material, PossibleUsesRules.forCategory(material.getCategory()));
+    }
+
+    private RentalPeriod rentalPeriodFor(MaterialRequest request, OfferType offerType) {
+        if (offerType == OfferType.FREE) return null;
+        if (request.amount() == null || request.amount().signum() <= 0) {
+            throw new IllegalArgumentException("Borrow listings need a positive rate.");
+        }
+        return request.rentalPeriod() == null ? RentalPeriod.DAY : request.rentalPeriod();
     }
 }

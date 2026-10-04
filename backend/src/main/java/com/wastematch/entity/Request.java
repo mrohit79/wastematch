@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -34,6 +35,26 @@ public class Request {
     @Min(1)
     @Column(nullable = false)
     private Integer quantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column
+    private FulfillmentType fulfillmentType;
+
+    @Column(length = 500)
+    private String fulfillmentDetails;
+
+    @Min(1)
+    private Integer rentalDuration;
+
+    @Enumerated(EnumType.STRING)
+    private RentalPeriod rentalPeriod;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal totalAmount;
+
+    private Instant dueAt;
+
+    private Instant returnRequestedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

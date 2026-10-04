@@ -1,9 +1,17 @@
 import { api } from './api'
-import type { RequestItem } from '../types'
+import type { FulfillmentType, RequestItem } from '../types'
+
+export interface RequestInput {
+  materialId: number
+  quantity: number
+  fulfillmentType: FulfillmentType
+  fulfillmentDetails: string
+  rentalDuration?: number
+}
 
 export const requestService = {
-  async create(materialId: number, quantity?: number): Promise<RequestItem> {
-    const { data } = await api.post<RequestItem>('/requests', { materialId, quantity })
+  async create(payload: RequestInput): Promise<RequestItem> {
+    const { data } = await api.post<RequestItem>('/requests', payload)
     return data
   },
   async accept(id: number): Promise<RequestItem> {
@@ -16,6 +24,14 @@ export const requestService = {
   },
   async complete(id: number): Promise<RequestItem> {
     const { data } = await api.put<RequestItem>(`/requests/${id}/complete`)
+    return data
+  },
+  async requestReturn(id: number): Promise<RequestItem> {
+    const { data } = await api.put<RequestItem>(`/requests/${id}/return`)
+    return data
+  },
+  async confirmReturn(id: number): Promise<RequestItem> {
+    const { data } = await api.put<RequestItem>(`/requests/${id}/confirm-return`)
     return data
   },
   async mine(): Promise<RequestItem[]> {

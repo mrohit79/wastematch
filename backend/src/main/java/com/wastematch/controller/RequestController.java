@@ -41,6 +41,16 @@ public class RequestController {
         return ResponseEntity.ok(requestWorkflowService.complete(id, user.id()));
     }
 
+    @PutMapping("/{id}/return")
+    public ResponseEntity<RequestResponse> requestReturn(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        return ResponseEntity.ok(requestWorkflowService.requestReturn(id, user.id()));
+    }
+
+    @PutMapping("/{id}/confirm-return")
+    public ResponseEntity<RequestResponse> confirmReturn(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        return ResponseEntity.ok(requestWorkflowService.confirmReturn(id, user.id()));
+    }
+
     @GetMapping("/mine")
     public ResponseEntity<List<RequestResponse>> mine(@AuthenticationPrincipal CurrentUser user) {
         return ResponseEntity.ok(requestWorkflowService.myRequests(user.id()));

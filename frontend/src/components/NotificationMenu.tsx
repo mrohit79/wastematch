@@ -56,7 +56,7 @@ export default function NotificationMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-lg border border-charcoal/10 bg-white shadow-lg">
+        <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-96 overflow-y-auto rounded-md border border-charcoal/10 bg-white shadow-lg">
           {items.length === 0 ? (
             <div className="p-4 text-sm text-charcoal/50">No notifications yet.</div>
           ) : (

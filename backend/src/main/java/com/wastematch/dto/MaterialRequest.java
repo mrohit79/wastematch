@@ -3,6 +3,7 @@ package com.wastematch.dto;
 import com.wastematch.entity.Category;
 import com.wastematch.entity.Condition;
 import com.wastematch.entity.OfferType;
+import com.wastematch.entity.RentalPeriod;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,5 +21,6 @@ public record MaterialRequest(
         @NotBlank String pickupPreference,
         @NotNull OfferType offerType,
         BigDecimal amount,
+        RentalPeriod rentalPeriod,
         String imageUrl
 ) {}

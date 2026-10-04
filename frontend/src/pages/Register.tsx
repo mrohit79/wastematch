@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import Input from '../components/Input'
 import Select from '../components/Select'
+import LocationInput from '../components/LocationInput'
 import Button from '../components/Button'
-import { LOCATIONS } from '../utils/format'
 import type { UserType } from '../types'
 
 const userTypeOptions: { value: UserType; label: string }[] = [
@@ -28,8 +28,8 @@ export default function Register() {
     try {
       await register(form)
       navigate('/dashboard')
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create your account.')
     } finally {
       setLoading(false)
     }
@@ -50,15 +50,13 @@ export default function Register() {
           value={form.userType}
           onChange={(e) => setForm({ ...form, userType: e.target.value as UserType })}
         />
-        <Select
-          label="Location"
-          placeholder="Select your locality"
-          options={LOCATIONS.map((l) => ({ value: l, label: l }))}
+        <LocationInput
+          label="Your locality"
           required
           value={form.location}
-          onChange={(e) => setForm({ ...form, location: e.target.value })}
+          onChange={(location) => setForm({ ...form, location })}
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <Button type="submit" disabled={loading}>{loading ? 'Creating account…' : 'Register'}</Button>
       </form>
 

@@ -1,4 +1,4 @@
-import type { Category, Condition } from '../types'
+import type { Category, Condition, OfferType, RentalPeriod } from '../types'
 
 export function formatCategory(category: Category): string {
   return category
@@ -16,9 +16,28 @@ export function formatCondition(condition: Condition): string {
     .join(' ')
 }
 
-export function formatOffer(offerType: 'FREE' | 'SET_AMOUNT', amount: number | null): string {
-  if (offerType === 'FREE') return 'Free'
-  return amount != null ? `₹${amount}` : 'Amount on request'
+export function formatOffer(offerType: OfferType, amount: number | null, period: RentalPeriod | null): string {
+  if (offerType === 'FREE') return 'Donate'
+  if (amount == null) return 'Borrow'
+  return `Borrow · ₹${amount}/${(period ?? 'DAY').toLowerCase()}`
+}
+
+export function formatRentalPeriod(period: RentalPeriod): string {
+  if (period === 'HOUR') return 'hour'
+  if (period === 'WEEK') return 'week'
+  return 'day'
+}
+
+export function formatRentalTotal(amount: number, duration: number, quantity: number): string {
+  return `₹${(amount * duration * quantity).toFixed(2)}`
+}
+
+export function resolveAssetUrl(path: string | null): string | undefined {
+  if (!path) return undefined
+  if (/^https?:\/\//i.test(path)) return path
+
+  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
+  return new URL(path, apiBaseUrl).toString()
 }
 
 export function timeAgo(iso: string): string {
@@ -41,7 +60,3 @@ export const CATEGORIES: Category[] = [
 ]
 
 export const CONDITIONS: Condition[] = ['NEW', 'LIKE_NEW', 'GOOD', 'USED']
-
-export const LOCATIONS = [
-  'Pallavaram', 'Porur', 'Tambaram', 'Guindy', 'Chromepet', 'Velachery', 'Adyar',
-]

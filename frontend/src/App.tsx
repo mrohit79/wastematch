@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
@@ -39,8 +39,15 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <footer className="border-t border-charcoal/10 py-8 text-center text-xs text-charcoal/40">
-        WasteMatch — give surplus a second life.
+      <footer className="border-t border-charcoal/10 bg-[#eff2e9]">
+        <div className="max-w-7xl mx-auto px-5 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-charcoal/55">
+          <p><span className="font-semibold text-charcoal">WasteMatch</span> · Useful things, moving to their next home.</p>
+          <div className="flex gap-5">
+            <Link to="/explore" className="hover:text-forest-800">Browse items</Link>
+            <Link to="/post" className="hover:text-forest-800">List surplus</Link>
+            <Link to="/requirements" className="hover:text-forest-800">Post a need</Link>
+          </div>
+        </div>
       </footer>
     </div>
   )
