@@ -5,18 +5,21 @@
 :root {
   color-scheme: light;
   --market-ink: #22261f;
-  --market-paper: #faf8f3;
-  --market-leaf: #324e2c;
-  --market-citrus: #e2a446;
+  --market-paper: #fafaf5;
+  --market-leaf: #193b2e;
+  --market-citrus: #d6e478;
   --market-coral: #c65b3c;
 }
 
 html {
   scroll-behavior: smooth;
+  background: var(--market-paper);
 }
 
 body {
-  @apply bg-offwhite text-charcoal font-sans antialiased;
+  @apply text-charcoal font-sans antialiased;
+  min-width: 320px;
+  background: var(--market-paper);
   letter-spacing: 0;
 }
 
@@ -32,6 +35,28 @@ select {
   letter-spacing: 0;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #9db678;
+  outline-offset: 3px;
+}
+
 ::selection {
-  @apply bg-forest-300/40;
+  background: #d6e478;
+  color: #193b2e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -17,7 +17,7 @@ export default function Select({ label, options, placeholder, className = '', id
       )}
       <select
         id={selectId}
-        className={`rounded-md border border-charcoal/20 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-300 focus:border-forest-500 ${className}`}
+        className={`rounded-xl border border-[#e1e5da] bg-[#fafbf8] px-3.5 py-3 text-sm text-charcoal focus:border-[#739169] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e8eddd] ${className}`}
         {...props}
       >
         {placeholder && <option value="">{placeholder}</option>}

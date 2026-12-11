@@ -17,7 +17,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search mater
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-charcoal/20 bg-white pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-300 focus:border-forest-500"
+        className="w-full rounded-xl border border-[#e1e5da] bg-[#fafbf8] py-3 pl-11 pr-4 text-sm text-charcoal placeholder:text-charcoal/40 focus:border-[#739169] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e8eddd]"
       />
     </div>
   )

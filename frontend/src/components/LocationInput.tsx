@@ -62,7 +62,7 @@ export default function LocationInput({ label, value, onChange, required, placeh
         <input
           id={inputId}
           aria-label={label}
-          className="min-w-0 flex-1 rounded-md border border-charcoal/20 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-300 focus:border-forest-500"
+          className="min-w-0 flex-1 rounded-xl border border-[#e1e5da] bg-[#fafbf8] px-3.5 py-3 text-sm text-charcoal focus:border-[#739169] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e8eddd]"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder ?? 'Enter a neighbourhood or town'}
@@ -73,7 +73,7 @@ export default function LocationInput({ label, value, onChange, required, placeh
           type="button"
           onClick={useCurrentLocation}
           disabled={locating}
-          className="shrink-0 rounded-md border border-charcoal/20 px-3 py-2 text-sm font-medium text-charcoal hover:bg-cream disabled:opacity-60"
+          className="shrink-0 rounded-xl border border-[#dfe4d8] px-3 py-2.5 text-sm font-semibold text-[#42634a] transition hover:bg-[#f2f4eb] disabled:opacity-60"
         >
           {locating ? 'Finding you…' : 'Use my location'}
         </button>
