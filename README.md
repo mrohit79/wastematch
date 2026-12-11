@@ -232,7 +232,58 @@ To stop the containers without deleting data, run `docker compose down`.
 Do not use `docker compose down -v` unless you intend to permanently delete
 the database and uploaded images.
 
-### 16. Demo Credentials
+### 16. Deploying without Docker (Railway + Vercel)
+
+Railway can build the Java backend directly from this repository with Railpack;
+the frontend can be deployed as a Vite static site on Vercel. No Docker
+installation is needed on your computer.
+
+#### Deploy the backend and database on Railway
+
+1. Create a Railway project and add a PostgreSQL service.
+2. Add a backend service from this GitHub repository. Set its root directory
+   to `/backend`. Railpack detects Maven from `pom.xml` and Java 17 from the
+   project configuration. Set the build command to `mvn -B package` and the
+   start command to `java -jar target/wastematch-backend-1.0.0.jar`.
+3. Add these backend service variables. Replace `Postgres` in the references
+   if your PostgreSQL service has a different name:
+
+   ```text
+   PORT=8080
+   RAILPACK_JDK_VERSION=17
+   DB_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+   DB_USERNAME=${{Postgres.PGUSER}}
+   DB_PASSWORD=${{Postgres.PGPASSWORD}}
+   JWT_SECRET=<a unique random secret of at least 32 bytes>
+   CORS_ORIGINS=https://<your-vercel-domain>
+   UPLOAD_DIR=/app/uploads
+   ```
+
+   Keep the generated `JWT_SECRET` private. Do not copy the local `.env` file
+   into the repository or paste secrets into source files.
+4. Generate a public domain for the backend service and set its target port to
+   `8080`.
+5. Add a Railway volume to the backend service and mount it at
+   `/app/uploads`. This is required because uploaded images are stored on disk;
+   without a persistent volume, they can be lost when the service is replaced.
+
+#### Deploy the frontend on Vercel
+
+1. Import the same GitHub repository into Vercel.
+2. Set the root directory to `frontend`, framework preset to Vite, build
+   command to `npm run build`, and output directory to `dist`.
+3. Add the build environment variable
+   `VITE_API_BASE_URL=https://<your-railway-backend-domain>/api`.
+4. After Vercel assigns the frontend's production domain, update the Railway
+   backend's `CORS_ORIGINS` to that exact origin (without a trailing slash)
+   and redeploy the backend.
+
+The local `.env` is for Docker Compose and is not used by Railway or Vercel;
+set production variables in each provider's service settings. The frontend
+builds the API URL into its static assets, so redeploy it after changing
+`VITE_API_BASE_URL`.
+
+### 17. Demo Credentials
 
 When run with the `demo` profile, these fictional accounts are seeded
 (password for all: `password123`):
@@ -243,7 +294,7 @@ When run with the `demo` profile, these fictional accounts are seeded
 | karthik@example.com           | Business               | Porur      |
 | greencircle@example.com       | NGO / Community Group  | Tambaram   |
 
-### 17. Demo Workflow
+### 18. Demo Workflow
 
 1. Register or log in.
 2. Post a surplus item (`/post`) — it's saved to PostgreSQL immediately.
@@ -254,7 +305,7 @@ When run with the `demo` profile, these fictional accounts are seeded
 6. On completion, quantity is deducted (partial fulfilment supported); a
    `ReuseRecord` is created and stats update everywhere.
 
-## 18. Future Scope
+## 19. Future Scope
 
 - Real-time notifications (WebSocket) instead of polling
 - In-app messaging between requester and owner
