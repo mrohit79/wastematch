@@ -37,7 +37,8 @@ export function resolveAssetUrl(path: string | null): string | undefined {
   if (/^https?:\/\//i.test(path)) return path
 
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
-  return new URL(path, apiBaseUrl).toString()
+  const apiUrl = new URL(apiBaseUrl, window.location.origin)
+  return new URL(path, apiUrl.origin).toString()
 }
 
 export function timeAgo(iso: string): string {

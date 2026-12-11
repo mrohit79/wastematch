@@ -76,7 +76,8 @@ AI calls). Weighted scoring:
 | Location compatibility   | 15%    |
 
 - **Material**: exact category match = full score; a small set of
-  related categories (e.g. Wood ↔ Furniture) scores partially; unrelated = 0.
+  related categories (e.g. Wood ↔ Furniture) scores partially; unrelated = 0
+  and caps the overall score at 49%.
 - **Quantity**: available ≥ requested = full score; otherwise a proportional
   partial score.
 - **Condition**: available condition at or above the requirement's minimum =
@@ -203,7 +204,35 @@ npm run dev
 
 The app starts on `http://localhost:5173`.
 
-### 15. Demo Credentials
+### 15. Deploying with Docker Compose
+
+Docker Compose runs the frontend, API, and PostgreSQL together. The database
+and uploaded images use named volumes so they survive container restarts.
+
+1. Install Docker Desktop (or Docker Engine with the Compose plugin).
+2. From the repository root, copy `.env.deploy.example` to `.env`.
+3. Replace `DB_PASSWORD` and `JWT_SECRET` with unique random values. The JWT
+   secret must be at least 32 bytes; never use the example values in production.
+4. Start the app:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+5. Open `http://localhost:3000`. To use another port or public hostname, set
+   `APP_PORT` and `PUBLIC_ORIGIN` in `.env` to match.
+
+The browser reaches the API and uploaded images through the frontend's
+same-origin reverse proxy. For an internet-facing deployment, put the app
+behind HTTPS, set `PUBLIC_ORIGIN` to its HTTPS origin without a trailing slash,
+protect the `.env` file, and arrange backups for the `postgres-data` and
+`uploaded-images` volumes. Do not expose the database port publicly.
+
+To stop the containers without deleting data, run `docker compose down`.
+Do not use `docker compose down -v` unless you intend to permanently delete
+the database and uploaded images.
+
+### 16. Demo Credentials
 
 When run with the `demo` profile, these fictional accounts are seeded
 (password for all: `password123`):
@@ -214,7 +243,7 @@ When run with the `demo` profile, these fictional accounts are seeded
 | karthik@example.com           | Business               | Porur      |
 | greencircle@example.com       | NGO / Community Group  | Tambaram   |
 
-### 16. Demo Workflow
+### 17. Demo Workflow
 
 1. Register or log in.
 2. Post a surplus item (`/post`) — it's saved to PostgreSQL immediately.
@@ -225,7 +254,7 @@ When run with the `demo` profile, these fictional accounts are seeded
 6. On completion, quantity is deducted (partial fulfilment supported); a
    `ReuseRecord` is created and stats update everywhere.
 
-## 17. Future Scope
+## 18. Future Scope
 
 - Real-time notifications (WebSocket) instead of polling
 - In-app messaging between requester and owner

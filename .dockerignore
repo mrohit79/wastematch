@@ -1,0 +1,13 @@
+.git
+**/.env
+**/.env.*
+backend
+README.md
+docker-compose.yml
+**/node_modules
+**/dist
+**/target
+**/uploads
+**/*.mv.db
+**/*.trace.db
+**/*.tsbuildinfo

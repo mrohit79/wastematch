@@ -53,6 +53,9 @@ public class MatchScoreCalculator {
                 + locationScore * LOCATION_WEIGHT;
 
         int percent = (int) Math.round(total * 100);
+        if (materialScore == 0.0) {
+            percent = Math.min(percent, 49);
+        }
 
         boolean materialCompatible = materialScore >= 0.5;
         boolean quantityAvailable = material.getQuantity() >= requirement.getQuantity();
